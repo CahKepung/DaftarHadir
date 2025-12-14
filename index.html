@@ -1,1239 +1,1133 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id" class="h-full">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Digital Attendance System 2025</title>
-    <script src="/_sdk/data_sdk.js"></script>
-    <script src="/_sdk/element_sdk.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <style>
-      body {
-        box-sizing: border-box;
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Attendance System 2025</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #0a0118;
+      --bg-secondary: #1a0b2e;
+      --surface: rgba(26, 11, 46, 0.6);
+      --text-primary: #e0d5ff;
+      --text-secondary: #a69ec9;
+      --accent-primary: #7c3aed;
+      --accent-secondary: #ec4899;
+      --glow-purple: rgba(124, 58, 237, 0.5);
+      --glow-pink: rgba(236, 72, 153, 0.5);
+    }
+
+    .light-mode {
+      --bg-primary: #ffffff;
+      --bg-secondary: #faf5ff;
+      --surface: rgba(250, 245, 255, 0.9);
+      --text-primary: #1e0a3c;
+      --text-secondary: #6b46c1;
+      --accent-primary: #7c3aed;
+      --accent-secondary: #ec4899;
+      --glow-purple: rgba(124, 58, 237, 0.15);
+      --glow-pink: rgba(236, 72, 153, 0.15);
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.6;
+      transition: opacity 0.3s ease;
+    }
+
+    .light-mode #canvas-container {
+      opacity: 0.25;
+    }
+
+    .app-wrapper {
+      position: relative;
+      width: 100%;
+      min-height: 100%;
+      overflow-y: auto;
+      z-index: 1;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      z-index: 100;
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 50%;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px var(--glow-purple);
+    }
+
+    .light-mode .theme-toggle {
+      background: white;
+      border: 2px solid rgba(124, 58, 237, 0.2);
+      box-shadow: 0 4px 20px rgba(124, 58, 237, 0.1);
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.1) rotate(10deg);
+      box-shadow: 0 6px 30px var(--glow-purple);
+    }
+
+    .theme-toggle svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: var(--text-primary);
+      transition: fill 0.3s ease;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 4rem 0 3rem;
+      animation: fadeInUp 1s ease;
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #a78bfa 0%, #f0abfc 50%, #a78bfa 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+      animation: gradientShift 3s ease infinite;
+      line-height: 1.2;
+      filter: drop-shadow(0 0 30px rgba(167, 139, 250, 0.8)) drop-shadow(0 0 60px rgba(240, 171, 252, 0.6));
+      text-shadow: 0 0 40px rgba(167, 139, 250, 0.5);
+      position: relative;
+    }
+
+    .light-mode .hero-title {
+      background: linear-gradient(135deg, #7c3aed 0%, #ec4899 50%, #7c3aed 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 15px rgba(124, 58, 237, 0.3)) drop-shadow(0 0 30px rgba(236, 72, 153, 0.2));
+    }
+
+    .hero-title::before {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: -1;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: blur(20px);
+      opacity: 0.6;
+    }
+
+    .light-mode .hero-title::before {
+      opacity: 0.3;
+      filter: blur(15px);
+    }
+
+    .hero-tagline {
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeIn 1s ease 0.3s forwards;
+      filter: drop-shadow(0 0 20px rgba(196, 181, 253, 0.6)) drop-shadow(0 0 40px rgba(196, 181, 253, 0.4));
+      text-shadow: 0 0 30px rgba(196, 181, 253, 0.5);
+      font-weight: 500;
+    }
+
+    .light-mode .hero-tagline {
+      filter: none;
+      text-shadow: none;
+      font-weight: 600;
+    }
+
+    /* Stats Counter */
+    .stats-card {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 8px 32px var(--glow-purple);
+      animation: fadeInUp 1s ease 0.5s backwards;
+      margin-bottom: 3rem;
+    }
+
+    .light-mode .stats-card {
+      background: white;
+      border: 2px solid rgba(124, 58, 237, 0.15);
+      box-shadow: 0 4px 24px rgba(124, 58, 237, 0.08);
+    }
+
+    .stats-number {
+      font-size: 3rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stats-label {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-top: 0.5rem;
+      font-weight: 600;
+    }
+
+    /* Form Section */
+    .form-card {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: 1.5rem;
+      padding: 2.5rem;
+      margin-bottom: 3rem;
+      box-shadow: 0 8px 32px var(--glow-purple);
+      animation: fadeInUp 1s ease 0.7s backwards;
+    }
+
+    .light-mode .form-card {
+      background: white;
+      border: 2px solid rgba(124, 58, 237, 0.15);
+      box-shadow: 0 4px 24px rgba(124, 58, 237, 0.08);
+    }
+
+    .form-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      text-align: center;
+      background: linear-gradient(135deg, #a78bfa, #f0abfc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 25px rgba(167, 139, 250, 0.7)) drop-shadow(0 0 50px rgba(240, 171, 252, 0.5));
+      text-shadow: 0 0 35px rgba(167, 139, 250, 0.5);
+    }
+
+    .light-mode .form-title {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: none;
+      text-shadow: none;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .light-mode .form-label {
+      color: #5b21b6;
+      font-weight: 700;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      background: var(--bg-secondary);
+      border: 2px solid rgba(124, 58, 237, 0.3);
+      border-radius: 0.75rem;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all 0.3s ease;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .light-mode .form-input,
+    .light-mode .form-textarea {
+      background: #ffffff;
+      border: 2px solid rgba(124, 58, 237, 0.25);
+      color: #1e0a3c;
+      font-weight: 500;
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: var(--text-secondary);
+      opacity: 0.6;
+    }
+
+    .light-mode .form-input::placeholder,
+    .light-mode .form-textarea::placeholder {
+      color: #9f7aea;
+      opacity: 0.8;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 20px var(--glow-purple), 0 0 40px var(--glow-pink);
+      background: var(--bg-secondary);
+    }
+
+    .light-mode .form-input:focus,
+    .light-mode .form-textarea:focus {
+      background: #ffffff;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+    }
+
+    .form-textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 1.25rem;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      border: none;
+      border-radius: 0.75rem;
+      color: white;
+      font-size: 1.125rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 40px var(--glow-purple), 0 10px 40px var(--glow-pink);
+    }
+
+    .light-mode .submit-btn:hover:not(:disabled) {
+      box-shadow: 0 8px 30px rgba(124, 58, 237, 0.3), 0 8px 30px rgba(236, 72, 153, 0.2);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .submit-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .submit-btn:hover:not(:disabled)::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .submit-btn span {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      display: inline-block;
+      width: 1.25rem;
+      height: 1.25rem;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+
+    /* Notifications */
+    .notification {
+      position: fixed;
+      top: 6rem;
+      right: 1.5rem;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: 1rem;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 8px 32px var(--glow-purple);
+      z-index: 1000;
+      transform: translateX(400px);
+      animation: slideInRight 0.3s ease forwards;
+      max-width: 350px;
+    }
+
+    .light-mode .notification {
+      background: white;
+      border: 2px solid rgba(124, 58, 237, 0.2);
+      box-shadow: 0 8px 32px rgba(124, 58, 237, 0.15);
+    }
+
+    .notification.success {
+      border-color: rgba(34, 197, 94, 0.5);
+      box-shadow: 0 8px 32px rgba(34, 197, 94, 0.3);
+    }
+
+    .light-mode .notification.success {
+      border-color: rgba(34, 197, 94, 0.3);
+      box-shadow: 0 8px 32px rgba(34, 197, 94, 0.15);
+    }
+
+    .notification.error {
+      border-color: rgba(239, 68, 68, 0.5);
+      box-shadow: 0 8px 32px rgba(239, 68, 68, 0.3);
+    }
+
+    .light-mode .notification.error {
+      border-color: rgba(239, 68, 68, 0.3);
+      box-shadow: 0 8px 32px rgba(239, 68, 68, 0.15);
+    }
+
+    .notification-title {
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .notification-message {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* Attendance List */
+    .attendance-section {
+      margin-bottom: 3rem;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      text-align: center;
+      background: linear-gradient(135deg, #a78bfa, #f0abfc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 25px rgba(167, 139, 250, 0.7)) drop-shadow(0 0 50px rgba(240, 171, 252, 0.5));
+      text-shadow: 0 0 35px rgba(167, 139, 250, 0.5);
+    }
+
+    .light-mode .section-title {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: none;
+      text-shadow: none;
+    }
+
+    .attendance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .attendance-card {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 8px 32px var(--glow-purple);
+      transition: all 0.3s ease;
+      animation: fadeInScale 0.5s ease backwards;
+    }
+
+    .light-mode .attendance-card {
+      background: white;
+      border: 2px solid rgba(124, 58, 237, 0.15);
+      box-shadow: 0 4px 24px rgba(124, 58, 237, 0.08);
+    }
+
+    .attendance-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 48px var(--glow-purple), 0 12px 48px var(--glow-pink);
+    }
+
+    .light-mode .attendance-card:hover {
+      box-shadow: 0 8px 40px rgba(124, 58, 237, 0.15), 0 8px 40px rgba(236, 72, 153, 0.1);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(124, 58, 237, 0.2);
+    }
+
+    .light-mode .card-header {
+      border-bottom-color: rgba(124, 58, 237, 0.15);
+    }
+
+    .avatar {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+      margin-right: 1rem;
+      flex-shrink: 0;
+    }
+
+    .card-info h3 {
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      color: var(--text-primary);
+    }
+
+    .card-info p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .card-content {
+      margin-bottom: 1rem;
+    }
+
+    .content-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-primary);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .content-text {
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .card-footer {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-align: right;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(124, 58, 237, 0.2);
+    }
+
+    .light-mode .card-footer {
+      border-top-color: rgba(124, 58, 237, 0.15);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 3rem 0 2rem;
+      border-top: 1px solid rgba(124, 58, 237, 0.2);
+      margin-top: 3rem;
+    }
+
+    .light-mode .footer {
+      border-top-color: rgba(124, 58, 237, 0.15);
+    }
+
+    .footer-text {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
       }
-
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
+      to {
+        opacity: 1;
+        transform: translateY(0);
       }
+    }
 
-      :root {
-        --bg-primary: #0f0721;
-        --bg-secondary: #1a0f2e;
-        --surface: rgba(30, 20, 50, 0.8);
-        --text-primary: #f0e6ff;
-        --text-secondary: #b8a9d9;
-        --accent-primary: #8b5cf6;
-        --accent-secondary: #ec4899;
-        --glow-purple: rgba(139, 92, 246, 0.4);
-        --glow-pink: rgba(236, 72, 153, 0.4);
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
       }
+    }
 
-      .light-mode {
-        --bg-primary: #ffffff;
-        --bg-secondary: #faf8ff;
-        --surface: rgba(255, 255, 255, 0.95);
-        --text-primary: #1e1433;
-        --text-secondary: #5a4a7a;
-        --accent-primary: #8b5cf6;
-        --accent-secondary: #ec4899;
-        --glow-purple: rgba(139, 92, 246, 0.25);
-        --glow-pink: rgba(236, 72, 153, 0.25);
-        --border-color: rgba(139, 92, 246, 0.2);
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
       }
-      /* Responsive - Mobile First Approach */
-      @media (max-width: 768px) {
-        .hero {
-          padding: 3rem 0 2rem;
-        }
-
-        .hero-title {
-          font-size: 2rem;
-          line-height: 1.1;
-        }
-
-        .hero-tagline {
-          font-size: 1rem;
-          margin-bottom: 1.5rem;
-        }
-
-        .form-card {
-          padding: 1.5rem;
-          border-radius: 1.25rem;
-        }
-
-        .form-title,
-        .section-title {
-          font-size: 1.5rem;
-          margin-bottom: 1.5rem;
-        }
-
-        .stats-card {
-          padding: 1.25rem;
-        }
-
-        .stats-number {
-          font-size: 2.5rem;
-        }
-
-        .form-input,
-        .form-textarea {
-          padding: 0.875rem 1rem;
-          font-size: 16px; /* Prevent iOS zoom on focus */
-        }
-
-        .form-textarea {
-          min-height: 80px;
-        }
-
-        .submit-btn {
-          padding: 1rem;
-          font-size: 1rem;
-        }
-
-        .attendance-grid {
-          grid-template-columns: 1fr;
-          gap: 1.25rem;
-        }
-
-        .attendance-card {
-          padding: 1.25rem;
-        }
-
-        .card-header {
-          margin-bottom: 0.875rem;
-          padding-bottom: 0.875rem;
-        }
-
-        .avatar {
-          width: 2.5rem;
-          height: 2.5rem;
-          font-size: 1.25rem;
-        }
-
-        .card-info h3 {
-          font-size: 1rem;
-        }
-
-        .card-info p {
-          font-size: 0.8125rem;
-        }
-
-        .notification {
-          right: 1rem;
-          left: 1rem;
-          top: 5rem;
-          max-width: none;
-        }
-
-        .theme-toggle {
-          top: 1rem;
-          right: 1rem;
-          width: 3rem;
-          height: 3rem;
-        }
-
-        .theme-toggle svg {
-          width: 1.25rem;
-          height: 1.25rem;
-        }
-
-        .container {
-          padding: 1.5rem 1rem;
-        }
-
-        /* Improve touch targets */
-        button,
-        input,
-        textarea,
-        select {
-          min-height: 44px; /* Apple's recommended touch target size */
-        }
+      to {
+        opacity: 1;
+        transform: scale(1);
       }
+    }
 
-      @media (max-width: 480px) {
-        .container {
-          padding: 1.25rem 0.875rem;
-        }
-
-        .hero {
-          padding: 2.5rem 0 1.5rem;
-        }
-
-        .hero-title {
-          font-size: 1.75rem;
-        }
-
-        .hero-tagline {
-          font-size: 0.9375rem;
-        }
-
-        .form-card {
-          padding: 1.25rem;
-          border-radius: 1rem;
-        }
-
-        .form-title,
-        .section-title {
-          font-size: 1.375rem;
-        }
-
-        .form-group {
-          margin-bottom: 1.25rem;
-        }
-
-        .form-label {
-          font-size: 0.8125rem;
-        }
-
-        .stats-number {
-          font-size: 2rem;
-        }
-
-        .stats-label {
-          font-size: 0.875rem;
-        }
-
-        .attendance-card {
-          padding: 1rem;
-        }
-
-        .avatar {
-          width: 2.25rem;
-          height: 2.25rem;
-          font-size: 1.125rem;
-          margin-right: 0.75rem;
-        }
-
-        .card-info h3 {
-          font-size: 0.9375rem;
-        }
-
-        .content-text {
-          font-size: 0.875rem;
-        }
-
-        .theme-toggle {
-          width: 2.75rem;
-          height: 2.75rem;
-        }
+    @keyframes slideInRight {
+      to {
+        transform: translateX(0);
       }
+    }
 
-      /* Landscape mode on mobile */
-      @media (max-height: 500px) and (orientation: landscape) {
-        .hero {
-          padding: 1.5rem 0 1rem;
-        }
-
-        .hero-title {
-          font-size: 1.5rem;
-        }
-
-        .hero-tagline {
-          font-size: 0.875rem;
-          margin-bottom: 1rem;
-        }
-
-        .stats-card {
-          margin-bottom: 1.5rem;
-        }
-
-        .form-card {
-          padding: 1.25rem;
-        }
+    @keyframes gradientShift {
+      0%, 100% {
+        background-position: 0% 50%;
       }
-
-      html,
-      body {
-        height: 100%;
-        width: 100%;
-        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
-          sans-serif;
-        background: var(--bg-primary);
-        color: var(--text-primary);
-        overflow-x: hidden;
-        transition: background 0.3s ease, color 0.3s ease;
+      50% {
+        background-position: 100% 50%;
       }
+    }
 
-      #canvas-container {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 0;
-        opacity: 0.6;
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
       }
+    }
 
-      .app-wrapper {
-        position: relative;
-        width: 100%;
-        min-height: 100%;
-        overflow-y: auto;
-        z-index: 1;
-      }
-
-      .container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 2rem 1.5rem;
-      }
-
-      /* Theme Toggle */
-      .theme-toggle {
-        position: fixed;
-        top: 1.5rem;
-        right: 1.5rem;
-        z-index: 100;
-        width: 3.5rem;
-        height: 3.5rem;
-        border-radius: 50%;
-        background: var(--surface);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(124, 58, 237, 0.3);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 20px var(--glow-purple);
-      }
-
-      .theme-toggle:hover {
-        transform: scale(1.1) rotate(10deg);
-        box-shadow: 0 6px 30px var(--glow-purple);
-      }
-
-      .theme-toggle svg {
-        width: 1.5rem;
-        height: 1.5rem;
-        fill: var(--text-primary);
-      }
-
-      /* Hero Section */
+    /* Responsive */
+    @media (max-width: 768px) {
       .hero {
-        text-align: center;
-        padding: 4rem 0 3rem;
-        animation: fadeInUp 1s ease;
+        padding: 3rem 0 2rem;
       }
 
       .hero-title {
-        font-size: 3rem;
-        font-weight: 900;
-        background: linear-gradient(
-          135deg,
-          #a78bfa 0%,
-          #f0abfc 50%,
-          #a78bfa 100%
-        );
-        background-size: 200% auto;
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        margin-bottom: 1rem;
-        animation: gradientShift 3s ease infinite;
-        line-height: 1.2;
-        filter: drop-shadow(0 0 30px rgba(167, 139, 250, 0.8))
-          drop-shadow(0 0 60px rgba(240, 171, 252, 0.6));
-        text-shadow: 0 0 40px rgba(167, 139, 250, 0.5);
-        position: relative;
-      }
-
-      .hero-title::before {
-        content: attr(data-text);
-        position: absolute;
-        left: 0;
-        top: 0;
-        z-index: -1;
-        background: linear-gradient(135deg, #7c3aed, #ec4899);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        filter: blur(20px);
-        opacity: 0.6;
+        font-size: 2.25rem;
+        line-height: 1.3;
       }
 
       .hero-tagline {
-        font-size: 1.25rem;
-        color: var(--text-secondary);
-        margin-bottom: 2rem;
-        opacity: 0;
-        animation: fadeIn 1s ease 0.3s forwards;
-        filter: drop-shadow(0 0 20px rgba(196, 181, 253, 0.6))
-          drop-shadow(0 0 40px rgba(196, 181, 253, 0.4));
-        text-shadow: 0 0 30px rgba(196, 181, 253, 0.5);
-        font-weight: 500;
+        font-size: 1.125rem;
+        line-height: 1.5;
       }
 
-      /* Stats Counter */
-      .stats-card {
-        background: var(--surface);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(124, 58, 237, 0.3);
-        border-radius: 1rem;
-        padding: 1.5rem;
-        text-align: center;
-        box-shadow: 0 8px 32px var(--glow-purple);
-        animation: fadeInUp 1s ease 0.5s backwards;
-        margin-bottom: 3rem;
-      }
-
-      .stats-number {
-        font-size: 3rem;
-        font-weight: 900;
-        background: linear-gradient(135deg, #7c3aed, #ec4899);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-      }
-
-      .stats-label {
-        font-size: 1rem;
-        color: var(--text-secondary);
-        margin-top: 0.5rem;
-      }
-
-      /* Form Section */
       .form-card {
-        background: var(--surface);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(124, 58, 237, 0.3);
-        border-radius: 1.5rem;
-        padding: 2.5rem;
-        margin-bottom: 3rem;
-        box-shadow: 0 8px 32px var(--glow-purple);
-        animation: fadeInUp 1s ease 0.7s backwards;
+        padding: 2rem 1.5rem;
+        border-radius: 1.25rem;
       }
 
-      .form-title {
-        font-size: 2rem;
-        font-weight: 700;
-        margin-bottom: 2rem;
-        text-align: center;
-        background: linear-gradient(135deg, #a78bfa, #f0abfc);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        filter: drop-shadow(0 0 25px rgba(167, 139, 250, 0.7))
-          drop-shadow(0 0 50px rgba(240, 171, 252, 0.5));
-        text-shadow: 0 0 35px rgba(167, 139, 250, 0.5);
-      }
-
-      .form-group {
+      .form-title,
+      .section-title {
+        font-size: 1.75rem;
         margin-bottom: 1.5rem;
       }
 
       .form-label {
-        display: block;
-        font-size: 0.875rem;
-        font-weight: 600;
-        color: var(--text-primary);
-        margin-bottom: 0.5rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+        font-size: 0.8125rem;
+        margin-bottom: 0.625rem;
       }
 
       .form-input,
       .form-textarea {
-        width: 100%;
-        padding: 1rem 1.25rem;
-        background: var(--bg-secondary);
-        border: 2px solid rgba(124, 58, 237, 0.3);
-        border-radius: 0.75rem;
-        color: var(--text-primary);
+        padding: 0.875rem 1rem;
         font-size: 1rem;
-        font-family: inherit;
-        transition: all 0.3s ease;
-        outline: none;
+        border-radius: 0.625rem;
       }
 
-      .light-mode .form-input,
-      .light-mode .form-textarea {
-        background: #ffffff;
-        border-color: rgba(124, 58, 237, 0.4);
+      .form-textarea {
+        min-height: 120px;
       }
 
-      .form-input:focus,
-      .form-textarea:focus {
-        border-color: var(--accent-primary);
-        box-shadow: 0 0 20px var(--glow-purple), 0 0 40px var(--glow-pink);
-        background: var(--bg-secondary);
+      .submit-btn {
+        padding: 1rem;
+        font-size: 1rem;
       }
 
-      .light-mode .form-input:focus,
-      .light-mode .form-textarea:focus {
-        background: #ffffff;
-        border-color: var(--accent-primary);
+      .stats-card {
+        padding: 1.75rem 1.5rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .stats-number {
+        font-size: 2.75rem;
+      }
+
+      .stats-label {
+        font-size: 1.125rem;
+        margin-top: 0.625rem;
+      }
+
+      .attendance-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+
+      .attendance-card {
+        padding: 1.25rem;
+      }
+
+      .avatar {
+        width: 2.75rem;
+        height: 2.75rem;
+        font-size: 1.375rem;
+      }
+
+      .card-info h3 {
+        font-size: 1.0625rem;
+      }
+
+      .card-info p {
+        font-size: 0.8125rem;
+      }
+
+      .notification {
+        right: 1rem;
+        left: 1rem;
+        max-width: none;
+        top: 5.5rem;
+        padding: 1rem 1.25rem;
+      }
+
+      .notification-title {
+        font-size: 0.9375rem;
+      }
+
+      .notification-message {
+        font-size: 0.8125rem;
+      }
+
+      .theme-toggle {
+        top: 1rem;
+        right: 1rem;
+        width: 3.25rem;
+        height: 3.25rem;
+      }
+
+      .theme-toggle svg {
+        width: 1.375rem;
+        height: 1.375rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 1.5rem 1rem;
+      }
+
+      .hero {
+        padding: 2rem 0 1.5rem;
+      }
+
+      .hero-title {
+        font-size: 1.875rem;
+        line-height: 1.3;
+      }
+
+      .hero-tagline {
+        font-size: 1rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+      }
+
+      .stats-card {
+        padding: 1.5rem 1.25rem;
+        margin-bottom: 2rem;
+        border-radius: 0.875rem;
+      }
+
+      .stats-number {
+        font-size: 2.5rem;
+      }
+
+      .stats-label {
+        font-size: 1rem;
+      }
+
+      .form-card {
+        padding: 1.75rem 1.25rem;
+        border-radius: 1rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .form-title,
+      .section-title {
+        font-size: 1.5rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .form-group {
+        margin-bottom: 1.25rem;
+      }
+
+      .form-label {
+        font-size: 0.75rem;
+        margin-bottom: 0.5rem;
+        letter-spacing: 0.03em;
+      }
+
+      .form-input,
+      .form-textarea {
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        border-radius: 0.625rem;
+        border-width: 2px;
       }
 
       .form-textarea {
         min-height: 100px;
-        resize: vertical;
       }
 
       .submit-btn {
-        width: 100%;
-        padding: 1.25rem;
-        background: linear-gradient(135deg, #7c3aed, #ec4899);
-        border: none;
-        border-radius: 0.75rem;
-        color: white;
-        font-size: 1.125rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        position: relative;
-        overflow: hidden;
+        padding: 0.9375rem;
+        font-size: 0.9375rem;
+        letter-spacing: 0.03em;
       }
 
-      .submit-btn:hover:not(:disabled) {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 40px var(--glow-purple), 0 10px 40px var(--glow-pink);
-      }
-
-      .submit-btn:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-      }
-
-      .submit-btn::before {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 0;
-        height: 0;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.3);
-        transform: translate(-50%, -50%);
-        transition: width 0.6s, height 0.6s;
-      }
-
-      .submit-btn:hover:not(:disabled)::before {
-        width: 300px;
-        height: 300px;
-      }
-
-      .submit-btn span {
-        position: relative;
-        z-index: 1;
-      }
-
-      /* Loading Spinner */
-      .spinner {
-        display: inline-block;
-        width: 1.25rem;
-        height: 1.25rem;
-        border: 3px solid rgba(255, 255, 255, 0.3);
-        border-top-color: white;
-        border-radius: 50%;
-        animation: spin 0.8s linear infinite;
-        margin-right: 0.5rem;
-        vertical-align: middle;
-      }
-
-      /* Notifications */
-      .notification {
-        position: fixed;
-        top: 6rem;
-        right: 1.5rem;
-        background: var(--surface);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(124, 58, 237, 0.3);
-        border-radius: 1rem;
-        padding: 1.25rem 1.5rem;
-        box-shadow: 0 8px 32px var(--glow-purple);
-        z-index: 1000;
-        transform: translateX(400px);
-        animation: slideInRight 0.3s ease forwards;
-        max-width: 350px;
-      }
-
-      .notification.success {
-        border-color: rgba(34, 197, 94, 0.5);
-        box-shadow: 0 8px 32px rgba(34, 197, 94, 0.3);
-      }
-
-      .notification.error {
-        border-color: rgba(239, 68, 68, 0.5);
-        box-shadow: 0 8px 32px rgba(239, 68, 68, 0.3);
-      }
-
-      .notification-title {
-        font-weight: 700;
-        margin-bottom: 0.5rem;
-        font-size: 1rem;
-      }
-
-      .notification-message {
-        font-size: 0.875rem;
-        color: var(--text-secondary);
-      }
-
-      /* Attendance List */
       .attendance-section {
-        margin-bottom: 3rem;
-      }
-
-      .section-title {
-        font-size: 2rem;
-        font-weight: 700;
-        margin-bottom: 2rem;
-        text-align: center;
-        background: linear-gradient(135deg, #a78bfa, #f0abfc);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        filter: drop-shadow(0 0 25px rgba(167, 139, 250, 0.7))
-          drop-shadow(0 0 50px rgba(240, 171, 252, 0.5));
-        text-shadow: 0 0 35px rgba(167, 139, 250, 0.5);
-      }
-
-      .attendance-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 1.5rem;
+        margin-bottom: 2.5rem;
       }
 
       .attendance-card {
-        background: var(--surface);
-        backdrop-filter: blur(20px);
-        border: 1px solid rgba(124, 58, 237, 0.3);
-        border-radius: 1rem;
-        padding: 1.5rem;
-        box-shadow: 0 8px 32px var(--glow-purple);
-        transition: all 0.3s ease;
-        animation: fadeInScale 0.5s ease backwards;
-      }
-
-      .attendance-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 48px var(--glow-purple), 0 12px 48px var(--glow-pink);
+        padding: 1.125rem;
       }
 
       .card-header {
-        display: flex;
-        align-items: center;
-        margin-bottom: 1rem;
-        padding-bottom: 1rem;
-        border-bottom: 1px solid rgba(124, 58, 237, 0.2);
+        margin-bottom: 0.875rem;
+        padding-bottom: 0.875rem;
       }
 
       .avatar {
-        width: 3rem;
-        height: 3rem;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #7c3aed, #ec4899);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: white;
-        margin-right: 1rem;
-        flex-shrink: 0;
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: 1.25rem;
+        margin-right: 0.875rem;
       }
 
       .card-info h3 {
-        font-size: 1.125rem;
-        font-weight: 700;
-        margin-bottom: 0.25rem;
-        color: var(--text-primary);
+        font-size: 1rem;
       }
 
       .card-info p {
-        font-size: 0.875rem;
-        color: var(--text-secondary);
-      }
-
-      .card-content {
-        margin-bottom: 1rem;
+        font-size: 0.8125rem;
       }
 
       .content-label {
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--accent-primary);
-        font-weight: 600;
-        margin-bottom: 0.5rem;
+        font-size: 0.6875rem;
       }
 
       .content-text {
-        font-size: 0.95rem;
-        color: var(--text-primary);
-        line-height: 1.5;
-      }
-
-      .card-footer {
-        font-size: 0.75rem;
-        color: var(--text-secondary);
-        text-align: right;
-        padding-top: 1rem;
-        border-top: 1px solid rgba(124, 58, 237, 0.2);
-      }
-
-      /* Footer */
-      .footer {
-        text-align: center;
-        padding: 3rem 0 2rem;
-        border-top: 1px solid rgba(124, 58, 237, 0.2);
-        margin-top: 3rem;
-      }
-
-      .footer-text {
-        color: var(--text-secondary);
         font-size: 0.875rem;
       }
 
+      .card-footer {
+        font-size: 0.6875rem;
+        padding-top: 0.875rem;
+      }
+
+      .footer {
+        padding: 2.5rem 0 1.75rem;
+        margin-top: 2.5rem;
+      }
+
+      .footer-text {
+        font-size: 0.8125rem;
+        line-height: 1.5;
+      }
+
       .theme-toggle {
-        top: max(1.5rem, env(safe-area-inset-top) + 0.5rem);
-        right: max(1.5rem, env(safe-area-inset-right) + 0.5rem);
+        width: 3rem;
+        height: 3rem;
+      }
+
+      .theme-toggle svg {
+        width: 1.25rem;
+        height: 1.25rem;
       }
 
       .notification {
-        top: max(6rem, env(safe-area-inset-top) + 5rem);
-        right: max(1.5rem, env(safe-area-inset-right) + 0.5rem);
-        left: max(1.5rem, env(safe-area-inset-left) + 0.5rem);
+        top: 5rem;
+        padding: 0.9375rem 1.125rem;
       }
+    }
 
-      @media (max-width: 768px) {
-        .container {
-          padding: 2rem max(1.5rem, env(safe-area-inset-right) + 0.5rem) 2rem
-            max(1.5rem, env(safe-area-inset-left) + 0.5rem);
-        }
-      }
-      /* Mobile Touch Optimization */
-      @media (hover: none) and (pointer: coarse) {
-        /* Remove hover effects on touch devices */
-        .submit-btn:hover:not(:disabled) {
-          transform: none;
-        }
-
-        .attendance-card:hover {
-          transform: none;
-        }
-
-        .theme-toggle:hover {
-          transform: none;
-        }
-
-        /* Add active/tap effects instead */
-        .submit-btn:active:not(:disabled) {
-          transform: scale(0.98);
-        }
-
-        .attendance-card:active {
-          transform: scale(0.98);
-        }
-
-        .theme-toggle:active {
-          transform: scale(0.95);
-        }
-
-        /* Larger touch targets */
-        .form-input,
-        .form-textarea,
-        .submit-btn {
-          font-size: 16px !important; /* Prevent iOS zoom */
-        }
-      }
-
-      /* Prevent text selection on UI elements */
-      .theme-toggle,
+    /* Touch-friendly improvements */
+    @media (hover: none) and (pointer: coarse) {
+      .form-input,
+      .form-textarea,
       .submit-btn,
-      .avatar,
-      .stats-number {
-        -webkit-user-select: none;
-        -moz-user-select: none;
-        -ms-user-select: none;
-        user-select: none;
+      .theme-toggle {
         -webkit-tap-highlight-color: transparent;
       }
 
-      /* Smooth scroll for mobile */
-      html {
-        scroll-behavior: smooth;
-        -webkit-overflow-scrolling: touch;
+      .form-input:focus,
+      .form-textarea:focus {
+        transform: scale(1.005);
       }
 
-      /* Fix input zoom on iOS */
-      input[type="text"],
-      textarea {
-        font-size: 16px !important;
+      .submit-btn:active:not(:disabled) {
+        transform: translateY(0) scale(0.98);
       }
 
-      /* Animations */
-      @keyframes fadeInUp {
-        from {
-          opacity: 0;
-          transform: translateY(30px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
+      .theme-toggle:active {
+        transform: scale(0.95) rotate(10deg);
       }
-
-      @keyframes fadeIn {
-        to {
-          opacity: 1;
-        }
-      }
-
-      @keyframes fadeInScale {
-        from {
-          opacity: 0;
-          transform: scale(0.9);
-        }
-        to {
-          opacity: 1;
-          transform: scale(1);
-        }
-      }
-
-      @keyframes slideInRight {
-        to {
-          transform: translateX(0);
-        }
-      }
-
-      @keyframes gradientShift {
-        0%,
-        100% {
-          background-position: 0% 50%;
-        }
-        50% {
-          background-position: 100% 50%;
-        }
-      }
-
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-
-      /* Responsive */
-      @media (max-width: 768px) {
-        .hero-title {
-          font-size: 2rem;
-        }
-
-        .hero-tagline {
-          font-size: 1rem;
-        }
-
-        .form-card {
-          padding: 1.5rem;
-        }
-
-        .stats-number {
-          font-size: 2.5rem;
-        }
-
-        .attendance-grid {
-          grid-template-columns: 1fr;
-        }
-
-        .notification {
-          right: 1rem;
-          left: 1rem;
-          max-width: none;
-        }
-
-        .theme-toggle {
-          top: 1rem;
-          right: 1rem;
-          width: 3rem;
-          height: 3rem;
-        }
-      }
-
-      @media (max-width: 480px) {
-        .container {
-          padding: 1.5rem 1rem;
-        }
-
-        .hero-title {
-          font-size: 1.75rem;
-        }
-
-        .form-title,
-        .section-title {
-          font-size: 1.5rem;
-        }
-      }
-      .light-mode .form-card,
-      .light-mode .stats-card,
-      .light-mode .attendance-card,
-      .light-mode .notification {
-        border: 2px solid var(--border-color);
-      }
-
-      .light-mode .card-header,
-      .light-mode .card-footer {
-        border-color: var(--border-color);
-      }
-      #canvas-container {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 0;
-        opacity: 0.6;
-        transition: opacity 0.3s ease;
-      }
-
-      .light-mode #canvas-container {
-        opacity: 0.15;
-      }
-    </style>
-    <style>
-      @view-transition {
-        navigation: auto;
-      }
-    </style>
-    <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
-  </head>
-  <body class="h-full">
-    <div id="canvas-container"></div>
-    <div class="app-wrapper">
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-        <svg
-          id="moonIcon"
-          xmlns="http://www.w3.org/2000/svg"
-          viewbox="0 0 24 24"
-        >
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-        </svg>
-        <svg
-          id="sunIcon"
-          style="display: none"
-          xmlns="http://www.w3.org/2000/svg"
-          viewbox="0 0 24 24"
-        >
-          <circle cx="12" cy="12" r="5" />
-          <line x1="12" y1="1" x2="12" y2="3" />
-          <line x1="12" y1="21" x2="12" y2="23" />
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-          <line x1="1" y1="12" x2="3" y2="12" />
-          <line x1="21" y1="12" x2="23" y2="12" />
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-        </svg>
-      </button>
-      <div class="container">
-        <div class="hero">
-          <h1 class="hero-title" id="heroTitle">
-            Digital Attendance System 2025
-          </h1>
-          <p class="hero-tagline" id="heroTagline">
-            Experience the future of digital presence
-          </p>
-        </div>
-        <div class="stats-card">
-          <div class="stats-number" id="totalVisitors">0</div>
-          <div class="stats-label">Total Pengunjung</div>
-        </div>
-        <div class="form-card">
-          <h2 class="form-title">Daftar Kehadiran</h2>
-          <form id="attendanceForm" novalidate>
-            <div class="form-group">
-              <label for="nama" class="form-label" id="labelNama"
-                >Nama Lengkap</label
-              >
-              <input type="text" id="nama" class="form-input" required />
-            </div>
-            <div class="form-group">
-              <label for="instansi" class="form-label" id="labelInstansi"
-                >Asal Instansi/Organisasi</label
-              >
-              <input type="text" id="instansi" class="form-input" required />
-            </div>
-            <div class="form-group">
-              <label for="kesan" class="form-label" id="labelKesan"
-                >Kesan</label
-              >
-              <textarea id="kesan" class="form-textarea" required></textarea>
-            </div>
-            <div class="form-group">
-              <label for="pesan" class="form-label" id="labelPesan"
-                >Pesan</label
-              >
-              <textarea id="pesan" class="form-textarea" required></textarea>
-            </div>
-            <button type="submit" class="submit-btn" id="submitBtn">
-              <span id="submitText">Submit Kehadiran</span>
-            </button>
-          </form>
-        </div>
-        <div class="attendance-section">
-          <h2 class="section-title">Daftar Kehadiran</h2>
-          <div class="attendance-grid" id="attendanceList"></div>
-        </div>
-        <footer class="footer">
-          <p class="footer-text" id="footerText">
-            © 2025 Digital Attendance System. Powered by Canva Code
-          </p>
-        </footer>
-      </div>
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="canvas-container"></div>
+  <div class="app-wrapper"><button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+    <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+    <svg id="sunIcon" style="display: none;" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24"><circle cx="12" cy="12" r="5" /> <line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" /> <line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round" /> <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2" stroke-linecap="round" /> <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2" stroke-linecap="round" /> <line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" /> <line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" /> <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2" stroke-linecap="round" /> <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg></button>
+   <div class="container">
+    <div class="hero">
+     <h1 class="hero-title" id="heroTitle">Digital Attendance System 2025</h1>
+     <p class="hero-tagline" id="heroTagline">Experience the future of digital presence</p>
     </div>
-    <script>
-      const defaultConfig = {
-        background_color: "#0a0118",
-        surface_color: "#1a0b2e",
-        text_color: "#e0d5ff",
-        primary_action_color: "#7c3aed",
-        secondary_action_color: "#ec4899",
-        font_family: "Inter",
-        font_size: 16,
-        hero_title: "Digital Attendance System 2025",
-        hero_tagline: "Experience the future of digital presence",
-        label_nama: "Nama Lengkap",
-        label_instansi: "Asal Instansi/Organisasi",
-        label_kesan: "Kesan",
-        label_pesan: "Pesan",
-        submit_button: "Submit Kehadiran",
-        footer_text: "© 2025 Digital Attendance System. Powered by Canva Code",
-      };
+    <div class="stats-card">
+     <div class="stats-number" id="totalVisitors">
+      0
+     </div>
+     <div class="stats-label">
+      Total Pengunjung
+     </div>
+    </div>
+    <div class="form-card">
+     <h2 class="form-title">Daftar Kehadiran</h2>
+     <form id="attendanceForm" novalidate>
+      <div class="form-group"><label for="nama" class="form-label" id="labelNama">Nama Lengkap</label> <input type="text" id="nama" class="form-input" required>
+      </div>
+      <div class="form-group"><label for="instansi" class="form-label" id="labelInstansi">Asal Instansi/Organisasi</label> <input type="text" id="instansi" class="form-input" required>
+      </div>
+      <div class="form-group"><label for="kesan" class="form-label" id="labelKesan">Kesan</label> <textarea id="kesan" class="form-textarea" required></textarea>
+      </div>
+      <div class="form-group"><label for="pesan" class="form-label" id="labelPesan">Pesan</label> <textarea id="pesan" class="form-textarea" required></textarea>
+      </div><button type="submit" class="submit-btn" id="submitBtn"> <span id="submitText">Submit Kehadiran</span> </button>
+     </form>
+    </div>
+    <div class="attendance-section">
+     <h2 class="section-title">Daftar Kehadiran</h2>
+     <div class="attendance-grid" id="attendanceList"></div>
+    </div>
+    <footer class="footer">
+     <p class="footer-text" id="footerText">© 2025 Digital Attendance System. Powered by Canva Code</p>
+    </footer>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: '#0a0118',
+      surface_color: '#1a0b2e',
+      text_color: '#e0d5ff',
+      primary_action_color: '#7c3aed',
+      secondary_action_color: '#ec4899',
+      font_family: 'Inter',
+      font_size: 16,
+      hero_title: 'Daftar Hadir Festika',
+      hero_tagline: 'Stand Cah Kepung Cabang Smada',
+      label_nama: 'Nama Lengkap',
+      label_instansi: 'Asal Instansi/Organisasi',
+      label_kesan: 'Kesan',
+      label_pesan: 'Pesan',
+      submit_button: 'Submit Kehadiran',
+      footer_text: '© 2025 Digital Attendance System. Powered by Canva Code'
+    };
 
-      let attendanceData = [];
+    let attendanceData = [];
+    let scene, camera, renderer, particles;
 
-      // Google Sheets Configuration
-      const GOOGLE_SHEETS_CONFIG = {
-        scriptUrl:
-          "https://script.google.com/macros/s/AKfycbwo_EtNpOHKIJ7Bo4I4IZZgLdy3dWxM4-tkAmO2mlf15bHP4RWzA6TO1AlXn0szv0GwoQ/exec",
-        sheetName: "Attendance",
-      };
+    // Initialize Three.js background
+    function initThreeJS() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      
+      camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.z = 50;
 
-      // Google Sheets Functions
-      async function syncToGoogleSheets(data) {
-        const timeout = new Promise(
-          (_, reject) => setTimeout(() => reject(new Error("Timeout")), 5000) // 5 detik timeout
-        );
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      container.appendChild(renderer.domElement);
 
-        const fetchPromise = fetch(GOOGLE_SHEETS_CONFIG.scriptUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "text/plain",
-          },
-          body: JSON.stringify({
-            action: "add",
-            data: {
-              nama: data.nama,
-              instansi: data.instansi,
-              kesan: data.kesan,
-              pesan: data.pesan,
-              timestamp: data.timestamp,
-            },
-          }),
-        }).then((res) => res.json());
+      const geometry = new THREE.BufferGeometry();
+      const particleCount = 1000;
+      const positions = new Float32Array(particleCount * 3);
+      const colors = new Float32Array(particleCount * 3);
 
-        try {
-          const result = await Promise.race([fetchPromise, timeout]);
-          return result.success === true;
-        } catch (error) {
-          console.error("Error syncing to Google Sheets:", error);
-          return false;
-        }
+      for (let i = 0; i < particleCount * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * 100;
+        positions[i + 1] = (Math.random() - 0.5) * 100;
+        positions[i + 2] = (Math.random() - 0.5) * 100;
+
+        const color = Math.random() > 0.5 ? 
+          new THREE.Color(0x7c3aed) : 
+          new THREE.Color(0xec4899);
+        
+        colors[i] = color.r;
+        colors[i + 1] = color.g;
+        colors[i + 2] = color.b;
       }
 
-      async function loadFromGoogleSheets() {
-        try {
-          const response = await fetch(
-            `${GOOGLE_SHEETS_CONFIG.scriptUrl}?action=get`
-          );
-          const data = await response.json();
-          return data.records || [];
-        } catch (error) {
-          console.error("Error loading from Google Sheets:", error);
-          return [];
-        }
-      }
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-      let scene, camera, renderer, particles;
-
-      // Initialize Three.js background
-      function initThreeJS() {
-        const container = document.getElementById("canvas-container");
-        scene = new THREE.Scene();
-
-        camera = new THREE.PerspectiveCamera(
-          75,
-          window.innerWidth / window.innerHeight,
-          0.1,
-          1000
-        );
-        camera.position.z = 50;
-
-        renderer = new THREE.WebGLRenderer({
-          alpha: true,
-          antialias: window.innerWidth > 768, // Disable antialias on mobile
-          powerPreference: "low-power", // Better for mobile battery
-        });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Limit pixel ratio
-        container.appendChild(renderer.domElement);
-
-        const geometry = new THREE.BufferGeometry();
-        // Reduce particles on mobile
-        const isMobile = window.innerWidth < 768;
-        const particleCount = isMobile ? 500 : 1000;
-        const positions = new Float32Array(particleCount * 3);
-        const colors = new Float32Array(particleCount * 3);
-
-        for (let i = 0; i < particleCount * 3; i += 3) {
-          positions[i] = (Math.random() - 0.5) * 100;
-          positions[i + 1] = (Math.random() - 0.5) * 100;
-          positions[i + 2] = (Math.random() - 0.5) * 100;
-
-          const color =
-            Math.random() > 0.5
-              ? new THREE.Color(0x7c3aed)
-              : new THREE.Color(0xec4899);
-
-          colors[i] = color.r;
-          colors[i + 1] = color.g;
-          colors[i + 2] = color.b;
-        }
-
-        geometry.setAttribute(
-          "position",
-          new THREE.BufferAttribute(positions, 3)
-        );
-        geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-
-        const material = new THREE.PointsMaterial({
-          size: isMobile ? 1.5 : 2,
-          vertexColors: true,
-          transparent: true,
-          opacity: 0.8,
-        });
-
-        particles = new THREE.Points(geometry, material);
-        scene.add(particles);
-
-        animate();
-      }
-      let lastTime = 0;
-      const targetFPS = window.innerWidth < 768 ? 30 : 60; // Lower FPS on mobile
-      const frameDelay = 1000 / targetFPS;
-
-      function animate(currentTime = 0) {
-        requestAnimationFrame(animate);
-
-        const deltaTime = currentTime - lastTime;
-
-        if (deltaTime >= frameDelay) {
-          particles.rotation.x += 0.0003;
-          particles.rotation.y += 0.0005;
-          renderer.render(scene, camera);
-          lastTime = currentTime - (deltaTime % frameDelay);
-        }
-      }
-
-      // Debounce function
-      function debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-          const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-          };
-          clearTimeout(timeout);
-          timeout = setTimeout(later, wait);
-        };
-      }
-
-      // Optimized resize handler
-      const handleResize = debounce(() => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      }, 250);
-
-      window.addEventListener("resize", handleResize);
-
-      // Theme Toggle
-      const themeToggle = document.getElementById("themeToggle");
-      const moonIcon = document.getElementById("moonIcon");
-      const sunIcon = document.getElementById("sunIcon");
-      const html = document.documentElement;
-
-      const savedTheme = localStorage.getItem("theme") || "dark";
-      if (savedTheme === "light") {
-        html.classList.add("light-mode");
-        moonIcon.style.display = "none";
-        sunIcon.style.display = "block";
-      }
-
-      themeToggle.addEventListener("click", () => {
-        html.classList.toggle("light-mode");
-        const isLight = html.classList.contains("light-mode");
-
-        moonIcon.style.display = isLight ? "none" : "block";
-        sunIcon.style.display = isLight ? "block" : "none";
-
-        localStorage.setItem("theme", isLight ? "light" : "dark");
+      const material = new THREE.PointsMaterial({
+        size: 2,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.8
       });
 
-      // Notification
-      function showNotification(title, message, type = "success") {
-        const notification = document.createElement("div");
-        notification.className = `notification ${type}`;
-        notification.innerHTML = `
+      particles = new THREE.Points(geometry, material);
+      scene.add(particles);
+
+      animate();
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      particles.rotation.x += 0.0003;
+      particles.rotation.y += 0.0005;
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Theme Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const moonIcon = document.getElementById('moonIcon');
+    const sunIcon = document.getElementById('sunIcon');
+    const html = document.documentElement;
+
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+      html.classList.add('light-mode');
+      moonIcon.style.display = 'none';
+      sunIcon.style.display = 'block';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      html.classList.toggle('light-mode');
+      const isLight = html.classList.contains('light-mode');
+      
+      moonIcon.style.display = isLight ? 'none' : 'block';
+      sunIcon.style.display = isLight ? 'block' : 'none';
+      
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    });
+
+    // Notification
+    function showNotification(title, message, type = 'success') {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.innerHTML = `
         <div class="notification-title">${title}</div>
         <div class="notification-message">${message}</div>
       `;
+      
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.animation = 'slideInRight 0.3s ease reverse';
+        setTimeout(() => notification.remove(), 300);
+      }, 3000);
+    }
 
-        document.body.appendChild(notification);
-
-        setTimeout(() => {
-          notification.style.animation = "slideInRight 0.3s ease reverse";
-          setTimeout(() => notification.remove(), 300);
-        }, 3000);
+    // Render attendance list
+    function renderAttendanceList() {
+      const container = document.getElementById('attendanceList');
+      const totalVisitors = document.getElementById('totalVisitors');
+      
+      totalVisitors.textContent = attendanceData.length;
+      
+      if (attendanceData.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: var(--text-secondary); grid-column: 1/-1;">Belum ada data kehadiran</p>';
+        return;
       }
 
-      // Render attendance list
-      function renderAttendanceList() {
-        const container = document.getElementById("attendanceList");
-        const totalVisitors = document.getElementById("totalVisitors");
+      const sortedData = [...attendanceData].sort((a, b) => 
+        new Date(b.timestamp) - new Date(a.timestamp)
+      );
 
-        totalVisitors.textContent = attendanceData.length;
+      container.innerHTML = sortedData.map((data, index) => {
+        const initial = data.nama.charAt(0).toUpperCase();
+        const date = new Date(data.timestamp);
+        const formattedDate = date.toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
 
-        if (attendanceData.length === 0) {
-          container.innerHTML =
-            '<p style="text-align: center; color: var(--text-secondary); grid-column: 1/-1;">Belum ada data kehadiran</p>';
-          return;
-        }
-
-        const sortedData = [...attendanceData].sort(
-          (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
-        );
-
-        container.innerHTML = sortedData
-          .map((data, index) => {
-            const initial = data.nama.charAt(0).toUpperCase();
-            const date = new Date(data.timestamp);
-            const formattedDate = date.toLocaleDateString("id-ID", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            });
-
-            return `
-          <div class="attendance-card" style="animation-delay: ${
-            index * 0.05
-          }s">
+        return `
+          <div class="attendance-card" style="animation-delay: ${index * 0.05}s">
             <div class="card-header">
               <div class="avatar">${initial}</div>
               <div class="card-info">
@@ -1254,342 +1148,183 @@
             </div>
           </div>
         `;
-          })
-          .join("");
+      }).join('');
+    }
+
+    // Form submission
+    const form = document.getElementById('attendanceForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitText = document.getElementById('submitText');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (attendanceData.length >= 999) {
+        showNotification('Limit Tercapai', 'Maksimal 999 data kehadiran telah tercapai. Silakan hubungi administrator.', 'error');
+        return;
       }
 
-      // Form submission
-      const form = document.getElementById("attendanceForm");
-      const submitBtn = document.getElementById("submitBtn");
-      const submitText = document.getElementById("submitText");
+      const nama = document.getElementById('nama').value.trim();
+      const instansi = document.getElementById('instansi').value.trim();
+      const kesan = document.getElementById('kesan').value.trim();
+      const pesan = document.getElementById('pesan').value.trim();
 
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-
-        if (attendanceData.length >= 999) {
-          showNotification(
-            "Limit Tercapai",
-            "Maksimal 999 data kehadiran telah tercapai.",
-            "error"
-          );
-          return;
-        }
-
-        const nama = document.getElementById("nama").value.trim();
-        const instansi = document.getElementById("instansi").value.trim();
-        const kesan = document.getElementById("kesan").value.trim();
-        const pesan = document.getElementById("pesan").value.trim();
-
-        if (!nama || !instansi || !kesan || !pesan) {
-          showNotification("Error", "Semua field harus diisi!", "error");
-          return;
-        }
-
-        submitBtn.disabled = true;
-        submitText.innerHTML = '<span class="spinner"></span>Mengirim...';
-
-        const newEntry = {
-          id: Date.now().toString(),
-          nama,
-          instansi,
-          kesan,
-          pesan,
-          timestamp: new Date().toISOString(),
-        };
-
-        // Sync to Google Sheets first
-        const sheetsSync = await syncToGoogleSheets(newEntry);
-
-        // Then save to local data SDK
-        const result = await window.dataSdk.create(newEntry);
-
-        submitBtn.disabled = false;
-        submitText.textContent =
-          window.elementSdk.config.submit_button || defaultConfig.submit_button;
-
-        if (result.isOk && sheetsSync) {
-          showNotification(
-            "Berhasil! 🎉",
-            "Data tersimpan di sistem dan Google Sheets!",
-            "success"
-          );
-          form.reset();
-        } else if (result.isOk) {
-          showNotification(
-            "Berhasil! ⚠️",
-            "Data tersimpan lokal, tapi gagal sync ke Google Sheets",
-            "success"
-          );
-          form.reset();
-        } else {
-          showNotification(
-            "Error",
-            "Gagal menyimpan data. Silakan coba lagi.",
-            "error"
-          );
-        }
-      });
-      // Add haptic feedback for mobile (if supported)
-      function triggerHaptic() {
-        if (window.navigator && window.navigator.vibrate) {
-          window.navigator.vibrate(50); // 50ms vibration
-        }
+      if (!nama || !instansi || !kesan || !pesan) {
+        showNotification('Error', 'Semua field harus diisi!', 'error');
+        return;
       }
 
-      // Update form submission untuk haptic feedback
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        triggerHaptic(); // Vibrate on submit
+      submitBtn.disabled = true;
+      submitText.innerHTML = '<span class="spinner"></span>Mengirim...';
 
-        // ... rest of the code ...
-
-        if (result.isOk && sheetsSync) {
-          triggerHaptic(); // Vibrate on success
-          showNotification(/* ... */);
-        }
-      });
-      // Data SDK Handler
-      const dataHandler = {
-        onDataChanged(data) {
-          attendanceData = data;
-          renderAttendanceList();
-        },
+      const newEntry = {
+        id: Date.now().toString(),
+        nama,
+        instansi,
+        kesan,
+        pesan,
+        timestamp: new Date().toISOString()
       };
 
-      // Element SDK Config
-      async function onConfigChange(config) {
-        const customFont = config.font_family || defaultConfig.font_family;
-        const baseSize = config.font_size || defaultConfig.font_size;
-        const baseFontStack =
-          "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      const result = await window.dataSdk.create(newEntry);
 
-        document.documentElement.style.setProperty(
-          "--bg-primary",
-          config.background_color || defaultConfig.background_color
-        );
-        document.documentElement.style.setProperty(
-          "--bg-secondary",
-          config.surface_color || defaultConfig.surface_color
-        );
-        document.documentElement.style.setProperty(
-          "--text-primary",
-          config.text_color || defaultConfig.text_color
-        );
-        document.documentElement.style.setProperty(
-          "--accent-primary",
-          config.primary_action_color || defaultConfig.primary_action_color
-        );
-        document.documentElement.style.setProperty(
-          "--accent-secondary",
-          config.secondary_action_color || defaultConfig.secondary_action_color
-        );
+      submitBtn.disabled = false;
+      submitText.textContent = window.elementSdk.config.submit_button || defaultConfig.submit_button;
 
-        document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
-
-        document.getElementById("heroTitle").textContent =
-          config.hero_title || defaultConfig.hero_title;
-        document.getElementById("heroTitle").style.fontSize = `${
-          baseSize * 1.875
-        }px`;
-
-        document.getElementById("heroTagline").textContent =
-          config.hero_tagline || defaultConfig.hero_tagline;
-        document.getElementById("heroTagline").style.fontSize = `${
-          baseSize * 1.25
-        }px`;
-
-        document.getElementById("labelNama").textContent =
-          config.label_nama || defaultConfig.label_nama;
-        document.getElementById("labelInstansi").textContent =
-          config.label_instansi || defaultConfig.label_instansi;
-        document.getElementById("labelKesan").textContent =
-          config.label_kesan || defaultConfig.label_kesan;
-        document.getElementById("labelPesan").textContent =
-          config.label_pesan || defaultConfig.label_pesan;
-        document.getElementById("submitText").textContent =
-          config.submit_button || defaultConfig.submit_button;
-        document.getElementById("footerText").textContent =
-          config.footer_text || defaultConfig.footer_text;
-
-        const labels = document.querySelectorAll(".form-label");
-        labels.forEach(
-          (label) => (label.style.fontSize = `${baseSize * 0.875}px`)
-        );
-
-        const inputs = document.querySelectorAll(".form-input, .form-textarea");
-        inputs.forEach((input) => (input.style.fontSize = `${baseSize}px`));
+      if (result.isOk) {
+        showNotification('Berhasil! 🎉', 'Terima kasih atas kehadiran Anda!', 'success');
+        form.reset();
+      } else {
+        showNotification('Error', 'Gagal menyimpan data. Silakan coba lagi.', 'error');
       }
+    });
 
-      // Initialize
-      async function init() {
-        initThreeJS();
+    // Data SDK Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        attendanceData = data;
+        renderAttendanceList();
+      }
+    };
 
-        if (window.elementSdk) {
-          await window.elementSdk.init({
-            defaultConfig,
-            onConfigChange,
-            mapToCapabilities: (config) => ({
-              recolorables: [
-                {
-                  get: () =>
-                    config.background_color || defaultConfig.background_color,
-                  set: (value) => {
-                    window.elementSdk.config.background_color = value;
-                    window.elementSdk.setConfig({ background_color: value });
-                  },
-                },
-                {
-                  get: () =>
-                    config.surface_color || defaultConfig.surface_color,
-                  set: (value) => {
-                    window.elementSdk.config.surface_color = value;
-                    window.elementSdk.setConfig({ surface_color: value });
-                  },
-                },
-                {
-                  get: () => config.text_color || defaultConfig.text_color,
-                  set: (value) => {
-                    window.elementSdk.config.text_color = value;
-                    window.elementSdk.setConfig({ text_color: value });
-                  },
-                },
-                {
-                  get: () =>
-                    config.primary_action_color ||
-                    defaultConfig.primary_action_color,
-                  set: (value) => {
-                    window.elementSdk.config.primary_action_color = value;
-                    window.elementSdk.setConfig({
-                      primary_action_color: value,
-                    });
-                  },
-                },
-                {
-                  get: () =>
-                    config.secondary_action_color ||
-                    defaultConfig.secondary_action_color,
-                  set: (value) => {
-                    window.elementSdk.config.secondary_action_color = value;
-                    window.elementSdk.setConfig({
-                      secondary_action_color: value,
-                    });
-                  },
-                },
-              ],
-              borderables: [],
-              fontEditable: {
-                get: () => config.font_family || defaultConfig.font_family,
+    // Element SDK Config
+    async function onConfigChange(config) {
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const baseFontStack = 'Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+
+      document.documentElement.style.setProperty('--bg-primary', config.background_color || defaultConfig.background_color);
+      document.documentElement.style.setProperty('--bg-secondary', config.surface_color || defaultConfig.surface_color);
+      document.documentElement.style.setProperty('--text-primary', config.text_color || defaultConfig.text_color);
+      document.documentElement.style.setProperty('--accent-primary', config.primary_action_color || defaultConfig.primary_action_color);
+      document.documentElement.style.setProperty('--accent-secondary', config.secondary_action_color || defaultConfig.secondary_action_color);
+
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+      document.getElementById('heroTitle').textContent = config.hero_title || defaultConfig.hero_title;
+      document.getElementById('heroTitle').style.fontSize = `${baseSize * 1.875}px`;
+
+      document.getElementById('heroTagline').textContent = config.hero_tagline || defaultConfig.hero_tagline;
+      document.getElementById('heroTagline').style.fontSize = `${baseSize * 1.25}px`;
+
+      document.getElementById('labelNama').textContent = config.label_nama || defaultConfig.label_nama;
+      document.getElementById('labelInstansi').textContent = config.label_instansi || defaultConfig.label_instansi;
+      document.getElementById('labelKesan').textContent = config.label_kesan || defaultConfig.label_kesan;
+      document.getElementById('labelPesan').textContent = config.label_pesan || defaultConfig.label_pesan;
+      document.getElementById('submitText').textContent = config.submit_button || defaultConfig.submit_button;
+      document.getElementById('footerText').textContent = config.footer_text || defaultConfig.footer_text;
+
+      const labels = document.querySelectorAll('.form-label');
+      labels.forEach(label => label.style.fontSize = `${baseSize * 0.875}px`);
+
+      const inputs = document.querySelectorAll('.form-input, .form-textarea');
+      inputs.forEach(input => input.style.fontSize = `${baseSize}px`);
+    }
+
+    // Initialize
+    async function init() {
+      initThreeJS();
+
+      if (window.elementSdk) {
+        await window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
                 set: (value) => {
-                  window.elementSdk.config.font_family = value;
-                  window.elementSdk.setConfig({ font_family: value });
-                },
+                  window.elementSdk.config.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
               },
-              fontSizeable: {
-                get: () => config.font_size || defaultConfig.font_size,
+              {
+                get: () => config.surface_color || defaultConfig.surface_color,
                 set: (value) => {
-                  window.elementSdk.config.font_size = value;
-                  window.elementSdk.setConfig({ font_size: value });
-                },
+                  window.elementSdk.config.surface_color = value;
+                  window.elementSdk.setConfig({ surface_color: value });
+                }
               },
-            }),
-            mapToEditPanelValues: (config) =>
-              new Map([
-                ["hero_title", config.hero_title || defaultConfig.hero_title],
-                [
-                  "hero_tagline",
-                  config.hero_tagline || defaultConfig.hero_tagline,
-                ],
-                ["label_nama", config.label_nama || defaultConfig.label_nama],
-                [
-                  "label_instansi",
-                  config.label_instansi || defaultConfig.label_instansi,
-                ],
-                [
-                  "label_kesan",
-                  config.label_kesan || defaultConfig.label_kesan,
-                ],
-                [
-                  "label_pesan",
-                  config.label_pesan || defaultConfig.label_pesan,
-                ],
-                [
-                  "submit_button",
-                  config.submit_button || defaultConfig.submit_button,
-                ],
-                [
-                  "footer_text",
-                  config.footer_text || defaultConfig.footer_text,
-                ],
-              ]),
-          });
-        }
-
-        if (window.dataSdk) {
-          const initResult = await window.dataSdk.init(dataHandler);
-          if (!initResult.isOk) {
-            showNotification(
-              "Error",
-              "Gagal menginisialisasi sistem penyimpanan data",
-              "error"
-            );
-          }
-
-          // Load dan merge data dari Google Sheets
-          const sheetsData = await loadFromGoogleSheets();
-          if (sheetsData.length > 0) {
-            // Merge dengan data lokal (hindari duplikat)
-            const existingIds = new Set(attendanceData.map((d) => d.id));
-            const newData = sheetsData.filter((d) => !existingIds.has(d.id));
-
-            if (newData.length > 0) {
-              attendanceData = [...attendanceData, ...newData];
-              renderAttendanceList();
-              showNotification(
-                "Berhasil",
-                `Memuat ${sheetsData.length} data dari Google Sheets`,
-                "success"
-              );
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  window.elementSdk.config.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                set: (value) => {
+                  window.elementSdk.config.primary_action_color = value;
+                  window.elementSdk.setConfig({ primary_action_color: value });
+                }
+              },
+              {
+                get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (value) => {
+                  window.elementSdk.config.secondary_action_color = value;
+                  window.elementSdk.setConfig({ secondary_action_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                window.elementSdk.config.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                window.elementSdk.config.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
             }
-          }
-        }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ['hero_title', config.hero_title || defaultConfig.hero_title],
+            ['hero_tagline', config.hero_tagline || defaultConfig.hero_tagline],
+            ['label_nama', config.label_nama || defaultConfig.label_nama],
+            ['label_instansi', config.label_instansi || defaultConfig.label_instansi],
+            ['label_kesan', config.label_kesan || defaultConfig.label_kesan],
+            ['label_pesan', config.label_pesan || defaultConfig.label_pesan],
+            ['submit_button', config.submit_button || defaultConfig.submit_button],
+            ['footer_text', config.footer_text || defaultConfig.footer_text]
+          ])
+        });
       }
 
-      init();
-    </script>
-    <script>
-      (function () {
-        function c() {
-          var b = a.contentDocument || a.contentWindow.document;
-          if (b) {
-            var d = b.createElement("script");
-            d.innerHTML =
-              "window.__CF$cv$params={r:'9add96acd513f902',t:'MTc2NTcxNDEyNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
-            b.getElementsByTagName("head")[0].appendChild(d);
-          }
+      if (window.dataSdk) {
+        const initResult = await window.dataSdk.init(dataHandler);
+        if (!initResult.isOk) {
+          showNotification('Error', 'Gagal menginisialisasi sistem penyimpanan data', 'error');
         }
-        if (document.body) {
-          var a = document.createElement("iframe");
-          a.height = 1;
-          a.width = 1;
-          a.style.position = "absolute";
-          a.style.top = 0;
-          a.style.left = 0;
-          a.style.border = "none";
-          a.style.visibility = "hidden";
-          document.body.appendChild(a);
-          if ("loading" !== document.readyState) c();
-          else if (window.addEventListener)
-            document.addEventListener("DOMContentLoaded", c);
-          else {
-            var e = document.onreadystatechange || function () {};
-            document.onreadystatechange = function (b) {
-              e(b);
-              "loading" !== document.readyState &&
-                ((document.onreadystatechange = e), c());
-            };
-          }
-        }
-      })();
-    </script>
-  </body>
+      }
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ade01c967443dcb',t:'MTc2NTcxODUxNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
